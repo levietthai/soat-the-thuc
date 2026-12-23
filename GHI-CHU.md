@@ -8,7 +8,8 @@ File chỉ được đọc ngay trên máy, không gửi đi đâu. Đây là c�
 
 ## Dùng thử
 
-- **Người dùng:** bấm đúp `dist/index.html`. Có thể gửi riêng file này cho đồng nghiệp: chạy được không cần mạng, không cần cài gì.
+- **Trên web:** https://levietthai.github.io/soat-the-thuc/ (file vẫn chỉ được đọc trong trình duyệt, không tải lên GitHub).
+- **Không cần mạng:** bấm đúp `dist/index.html`. Có thể gửi riêng file này cho đồng nghiệp: chạy được không cần mạng, không cần cài gì.
 - **File mẫu:** `mau-thu/dung-quy-dinh.docx` (đúng quy định) và `mau-thu/nhieu-loi.docx` (cố ý sai nhiều chỗ). Nội dung hoàn toàn giả.
 
 ## Làm tiếp (cần Node.js)
@@ -20,6 +21,13 @@ File chỉ được đọc ngay trên máy, không gửi đi đâu. Đây là c�
 | `npm test` | Chạy kiểm thử tự động |
 | `npm run build` | Tạo `dist/index.html` để gửi cho mọi người |
 | `npm run mau-thu` | Tạo lại các file Word mẫu |
+
+## Đăng lên web
+
+- Code nằm ở kho công khai https://github.com/levietthai/soat-the-thuc.
+- Mỗi lần đẩy code lên nhánh `main`, GitHub tự chạy `.github/workflows/dang-web.yml`: cài thư viện, chạy kiểm thử, đóng gói rồi cập nhật trang web, mất khoảng 1–2 phút. Kiểm thử không qua thì trang web giữ nguyên bản cũ.
+- Xem tiến trình ở tab **Actions** của kho.
+- Thư mục này đã đặt email ẩn của GitHub cho các lần lưu, nên lịch sử lưu không lộ email cá nhân.
 
 ## Cấu trúc
 
@@ -65,3 +73,4 @@ mau-thu/                  file Word mẫu (CHỈ để file giả)
 - Thư mục `mau-thu/` chỉ chứa văn bản tự soạn hoặc đã xóa hết thông tin thật.
 - Khi chia sẻ code, chỉ gửi thư mục `soat-the-thuc`. Không gửi thư mục công việc bên ngoài.
 - Không nhận soát văn bản mật.
+- Kho GitHub đang công khai, ai cũng xem được code: không đưa văn bản thật, mật khẩu hay thông tin cá nhân vào kho.

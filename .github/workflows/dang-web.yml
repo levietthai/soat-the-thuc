@@ -1,0 +1,50 @@
+# Mỗi khi có code mới trên nhánh main, GitHub tự làm các bước dưới đây:
+# cài thư viện, chạy kiểm thử, đóng gói rồi đăng lên GitHub Pages.
+# Kiểm thử không qua thì dừng, trang web giữ nguyên bản cũ.
+name: Đăng trang web
+
+on:
+  push:
+    branches: ['main']
+  # Cho phép bấm chạy tay trong tab Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Mỗi lúc chỉ chạy một lần đăng
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  dang-web:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy code
+        uses: actions/checkout@v7
+      - name: Cài Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+      - name: Cài thư viện
+        run: npm ci
+      - name: Chạy kiểm thử
+        run: npm test
+      - name: Đóng gói
+        run: npm run build
+      - name: Chuẩn bị Pages
+        uses: actions/configure-pages@v6
+      - name: Gửi bản đóng gói
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: './dist'
+      - name: Đăng lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
