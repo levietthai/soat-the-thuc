@@ -8,6 +8,7 @@ const TEN_CAN = { left: 'canh trái', right: 'canh phải', both: 'canh đều h
 
 export function soatKhoGiayVaLe(vb) {
   const kq = [];
+  const ngang = []; // các phần sau phần đầu được đặt ngang (thường là phụ lục, bảng biểu)
   vb.phan.forEach((p, i) => {
     const phan = vb.phan.length > 1 ? ` (phần ${i + 1})` : '';
     if (!p.rong || !p.cao) {
@@ -27,6 +28,10 @@ export function soatKhoGiayVaLe(vb) {
         }),
       );
     } else if (r > c) {
+      if (i > 0) {
+        ngang.push(i + 1);
+        return;
+      }
       kq.push(
         ketQua('kho-giay', GIAY, 'Hướng giấy' + phan, XEM, 'Trang đang đặt theo chiều ngang, nên công cụ không soát lề của phần này.', {
           quyDinh: 'Trình bày theo chiều dọc. Chỉ đặt ngang khi có bảng, biểu không làm thành phụ lục riêng.',
@@ -57,6 +62,12 @@ export function soatKhoGiayVaLe(vb) {
       kq.push(ketQua('le', GIAY, ten, DAT, cau[0].toUpperCase() + cau.slice(1)));
     }
   });
+  if (ngang.length) {
+    kq.push(
+      ketQua('kho-giay', GIAY, `Hướng giấy (phần ${ngang.join(', ')})`, DAT,
+        'Đặt ngang, thường là phụ lục hoặc bảng, biểu: NĐ 30 không cấm. Công cụ không soát lề của trang ngang, vì NĐ 30 không quy định lề riêng cho trang ngang.'),
+    );
+  }
   return kq;
 }
 

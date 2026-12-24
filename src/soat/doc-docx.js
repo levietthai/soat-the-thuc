@@ -47,6 +47,7 @@ function giaiDuongDan(coSo, dich) {
 function docCacDoan(body, boKieu) {
   const kq = [];
   const oBang = new Map(); // ô bảng -> số thứ tự, để biết đoạn nào cùng một ô
+  const soBang = new Map(); // bảng -> số thứ tự, để biết đoạn nào cùng một bảng
   for (const p of tatCa(body, 'p')) {
     // Hộp văn bản được lưu hai bản; bỏ bản dự phòng để không đếm trùng
     if (toTien(p, 'Fallback', MC)) continue;
@@ -61,7 +62,9 @@ function docCacDoan(body, boKieu) {
       chay.push({ chu, ...boKieu.chu(kieuDoan, tt(con(rPr, 'rStyle'), 'val'), thuocTinhChu(rPr)) });
     }
     const tc = toTien(p, 'tc');
+    const tbl = tc ? toTien(tc, 'tbl') : null;
     if (tc && !oBang.has(tc)) oBang.set(tc, oBang.size + 1);
+    if (tbl && !soBang.has(tbl)) soBang.set(tbl, soBang.size + 1);
     kq.push({
       stt: kq.length + 1,
       chu: chay.map((c) => c.chu).join('').normalize('NFC'),
@@ -69,6 +72,7 @@ function docCacDoan(body, boKieu) {
       trongBang: !!tc,
       trongKhung: !!toTien(p, 'txbxContent'),
       o: tc ? oBang.get(tc) : null,
+      bang: tbl ? soBang.get(tbl) : null,
       ...boKieu.doan(kieuDoan, thuocTinhDoan(pPr)),
     });
   }

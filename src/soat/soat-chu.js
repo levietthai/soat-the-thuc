@@ -48,11 +48,21 @@ export function soatChu(vb, daXet) {
     );
   }
 
-  // Cỡ chữ (các thành phần thể thức đã soát riêng nên bỏ qua ở đây)
+  // Cỡ chữ. Bỏ qua ở đây:
+  // - các thành phần thể thức, vì đã soát riêng;
+  // - bảng nội dung (bảng số liệu, biểu mẫu), vì NĐ 30 không quy định cỡ chữ trong bảng.
+  // Bảng có chứa thành phần thể thức (phần đầu, phần ký tên) vẫn soát như thường.
+  const bangTheThuc = new Set([...daXet].map((d) => d.bang).filter((b) => b != null));
+  const laBangNoiDung = (d) => d.trongBang && !bangTheThuc.has(d.bang);
+  let coBangNoiDung = false;
   const saiNoiDung = new Map();
   const saiChung = new Map();
   for (const d of vb.doan) {
     if (daXet.has(d)) continue;
+    if (laBangNoiDung(d)) {
+      if (d.chu.trim()) coBangNoiDung = true;
+      continue;
+    }
     const noiDung = laDoanNoiDung(d, daXet);
     const gioiHan = noiDung ? CO_CHU.noiDung : CO_CHU.chung;
     for (const c of d.chay) {
@@ -70,13 +80,14 @@ export function soatChu(vb, daXet) {
   for (const [co, ds] of saiChung) {
     kq.push(
       ketQua('co-chu', CHU, 'Cỡ chữ', LOI, `${ds.length} đoạn có chữ cỡ ${soVN(co)} pt.`, {
-        quyDinh: `Mọi chữ trong văn bản từ ${khoang(CO_CHU.chung, 'pt')}.`,
+        quyDinh: `NĐ 30 quy định cỡ chữ cho từng thành phần thể thức, trong khoảng ${khoang(CO_CHU.chung, 'pt')}. Công cụ không xét chữ trong bảng nội dung (bảng số liệu, biểu mẫu).`,
         ...viDu(ds),
       }),
     );
   }
   if (!saiNoiDung.size && !saiChung.size) {
-    kq.push(ketQua('co-chu', CHU, 'Cỡ chữ', DAT, `Phần nội dung cỡ ${khoang(CO_CHU.noiDung, 'pt')}, không có chữ nào ngoài khoảng ${khoang(CO_CHU.chung, 'pt')}.`));
+    const boQua = coBangNoiDung ? ' Không xét chữ trong bảng nội dung (bảng số liệu, biểu mẫu).' : '';
+    kq.push(ketQua('co-chu', CHU, 'Cỡ chữ', DAT, `Phần nội dung cỡ ${khoang(CO_CHU.noiDung, 'pt')}, không có chữ nào ngoài khoảng ${khoang(CO_CHU.chung, 'pt')}.${boQua}`));
   }
 
   // Đoạn văn phần nội dung

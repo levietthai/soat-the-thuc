@@ -6,7 +6,7 @@
 // =====================================================================
 
 export const CAN_CU = 'Nghị định 30/2020/NĐ-CP, Phụ lục I';
-export const NGAY_CAP_NHAT = '23/12/2026';
+export const NGAY_CAP_NHAT = '24/12/2026';
 
 // Khổ giấy A4, trình bày theo chiều dọc
 export const KHO_GIAY = { rong: 210, cao: 297, saiSo: 1 };
@@ -25,7 +25,10 @@ export const PHONG_CHU = 'Times New Roman';
 
 // Cỡ chữ (pt) cho từng thành phần: [nhỏ nhất, lớn nhất]
 export const CO_CHU = {
-  chung: [11, 14], // không chữ nào trong văn bản nhỏ hơn 11 hoặc lớn hơn 14
+  // Công cụ tự đặt, không phải một điều riêng của NĐ 30: các thành phần thể thức có cỡ
+  // từ 11 (dòng nơi nhận) đến 14 pt, nên chữ ngoài khoảng này thường là sai.
+  // Không áp dụng cho bảng nội dung (bảng số liệu, biểu mẫu): NĐ 30 không quy định cỡ chữ trong bảng.
+  chung: [11, 14],
   noiDung: [13, 14],
   quocHieu: [12, 13],
   tieuNgu: [13, 14],
@@ -66,6 +69,9 @@ export const TEN_LOAI = [
 // Chữ viết tắt quyền hạn của người ký
 export const QUYEN_HAN = ['TM.', 'KT.', 'TL.', 'TUQ.', 'Q.'];
 
+// Văn bản có từ chừng này phụ lục trở lên thì đánh số phụ lục bằng chữ số La Mã (Phụ lục I, II...)
+export const PHU_LUC_LA_MA_TU = 2;
+
 // Những mục công cụ CHƯA soát: luôn hiện cho người dùng biết
 export const CHUA_SOAT = [
   'Vị trí các thành phần trên trang, độ dài các đường kẻ ngang.',
@@ -75,5 +81,6 @@ export const CHUA_SOAT = [
   'Viết hoa, viết tắt theo Phụ lục II.',
   'Văn bản của Đảng và văn bản quy phạm pháp luật (áp dụng quy định khác).',
   'Định dạng đến từ kiểu bảng (table style), hộp văn bản, chú thích cuối trang.',
+  'Lề của trang đặt ngang, cỡ chữ trong bảng số liệu và biểu mẫu: NĐ 30 không quy định riêng.',
   'File .doc kiểu cũ, file PDF, ảnh chụp hoặc bản scan.',
 ];

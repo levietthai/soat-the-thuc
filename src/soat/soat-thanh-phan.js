@@ -1,10 +1,26 @@
 // Soát các thành phần thể thức: Quốc hiệu, Tiêu ngữ, số và ký hiệu, địa danh và ngày tháng,
-// tên loại, trích yếu, nơi nhận, quyền hạn người ký.
-import { CO_CHU, QUOC_HIEU, TIEU_NGU, TEN_LOAI, QUYEN_HAN } from './quy-tac.js';
+// tên loại, trích yếu, nơi nhận, quyền hạn người ký, số thứ tự phụ lục.
+import { CO_CHU, QUOC_HIEU, TIEU_NGU, TEN_LOAI, QUYEN_HAN, PHU_LUC_LA_MA_TU } from './quy-tac.js';
 import { LOI, XEM, DAT, gon, khoang, soVN, trongKhoang, trich, ketQua } from './chung.js';
 
 const NHOM = 'Thành phần thể thức';
 const PHAN_DAU = 25; // phần đầu văn bản: chỉ tìm các thành phần này trong 25 đoạn đầu
+
+// Dòng đầu phụ lục: “Phụ lục 1”, “PHỤ LỤC II”, “Phụ lục số 3: …”
+const DONG_PHU_LUC = /^phụ\s*lục(?:\s+số)?\s+(\S+?)\s*(?:[:.(–-]|$)/iu;
+
+// 1 -> I, 4 -> IV, 12 -> XII
+function laMa(n) {
+  const KY_SO = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let s = '';
+  for (const [gt, ky] of KY_SO) {
+    while (n >= gt) {
+      s += ky;
+      n -= gt;
+    }
+  }
+  return s;
+}
 
 // So định dạng một đoạn với yêu cầu, trả về danh sách chỗ sai
 function kiemChu(d, yc) {
@@ -83,7 +99,7 @@ export function soatThanhPhan(vb) {
     if (thang && thang.length === 1 && Number(thang) <= 2) sai.push(`tháng 1, 2 phải viết thêm số 0 (tháng 0${thang})`);
     sai.push(...kiemChu(nt.d, { co: CO_CHU.diaDanhNgay, dam: false, nghieng: true }));
     kq.push(baoCao('ngay-thang', 'Địa danh, ngày tháng', nt.d, sai, 'Chữ in thường, cỡ 13–14 pt, nghiêng; sau địa danh có dấu phẩy; ngày dưới 10 và tháng 1, 2 thêm số 0.'));
-    if (thang && thang.length === 2 && Number(thang) >= 3) {
+    if (thang && thang.startsWith('0') && Number(thang) >= 3) {
       kq.push(
         ketQua('ngay-thang-0', NHOM, 'Tháng có số 0 phía trước', XEM, `Đang viết “tháng ${thang}”.`, {
           viTri: [trich(nt.d)],
@@ -158,6 +174,31 @@ export function soatThanhPhan(vb) {
           quyDinh: `Viết tắt đúng là: ${QUYEN_HAN.join(', ')} (có dấu chấm, không dùng gạch chéo).`,
         }),
       );
+    }
+  }
+
+  // Số thứ tự phụ lục: từ hai phụ lục trở lên thì đánh số bằng chữ số La Mã
+  const phuLuc = [];
+  for (const x of ds) {
+    const m = x.t.length <= 150 && x.t.match(DONG_PHU_LUC);
+    if (!m || !/^(\d+|[IVXLCDM]+)$/.test(m[1])) continue;
+    if (!phuLuc.some((p) => p.so === m[1])) phuLuc.push({ so: m[1], d: x.d });
+  }
+  if (phuLuc.length >= PHU_LUC_LA_MA_TU) {
+    const dsSo = phuLuc.map((p) => p.so).join(', ');
+    const viTri = phuLuc.map((p) => trich(p.d));
+    const laSo = (p) => /^\d+$/.test(p.so);
+    if (phuLuc.some(laSo)) {
+      const dung = phuLuc.map((p) => 'Phụ lục ' + (laSo(p) && Number(p.so) > 0 ? laMa(Number(p.so)) : p.so));
+      kq.push(
+        ketQua('phu-luc', NHOM, 'Số thứ tự phụ lục', LOI, `Văn bản có ${phuLuc.length} phụ lục, đang đánh số ${dsSo}.`, {
+          viTri,
+          quyDinh: 'Văn bản có từ hai phụ lục trở lên thì các phụ lục được đánh số thứ tự bằng chữ số La Mã.',
+          cachSua: `Sửa thành ${dung.join(', ')}; sửa cả những chỗ nhắc đến phụ lục trong văn bản.`,
+        }),
+      );
+    } else {
+      kq.push(ketQua('phu-luc', NHOM, 'Số thứ tự phụ lục', DAT, `${phuLuc.length} phụ lục đánh số La Mã (${dsSo}).`, { viTri }));
     }
   }
 

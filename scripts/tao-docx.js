@@ -71,6 +71,29 @@ function dauChan(the, k) {
   return `${DAU}<w:${the} ${NS}><w:p><w:pPr><w:jc w:val="${k.can || 'center'}"/></w:pPr>${truong}</w:p></w:${the}>`;
 }
 
+// Thuộc tính một phần (section): khổ giấy, lề, đầu trang và chân trang
+function sectPr(mo) {
+  const twip = (x) => Math.round((x / 25.4) * 1440);
+  const [w, h] = mo.khoGiay || [11906, 16838];
+  const le = { tren: 20, duoi: 20, trai: 30, phai: 15, ...mo.le };
+  return (
+    '<w:sectPr>' +
+    '<w:headerReference w:type="default" r:id="rId2"/>' +
+    (mo.trangDauRieng ? '<w:headerReference w:type="first" r:id="rId3"/>' : '') +
+    '<w:footerReference w:type="default" r:id="rId4"/>' +
+    `<w:pgSz w:w="${w}" w:h="${h}"${w > h ? ' w:orient="landscape"' : ''}/>` +
+    `<w:pgMar w:top="${twip(le.tren)}" w:right="${twip(le.phai)}" w:bottom="${twip(le.duoi)}" w:left="${twip(le.trai)}" w:header="567" w:footer="567" w:gutter="0"/>` +
+    (mo.trangDauRieng ? '<w:titlePg/>' : '') +
+    '</w:sectPr>'
+  );
+}
+
+// Ngắt phần (section break): kết thúc phần đang viết. mo: { khoGiay, le, trangDauRieng }
+// của phần vừa kết thúc (mặc định A4 dọc). Phần cuối dùng khổ giấy, lề truyền cho taoDocx.
+export function ngatPhan(mo = {}) {
+  return `<w:p><w:pPr>${sectPr(mo)}</w:pPr></w:p>`;
+}
+
 /**
  * mo: {
  *   khoGiay: [rộng, cao] tính bằng twip (mặc định A4),
@@ -83,9 +106,6 @@ function dauChan(the, k) {
  * }
  */
 export function taoDocx(mo) {
-  const twip = (x) => Math.round((x / 25.4) * 1440);
-  const [w, h] = mo.khoGiay || [11906, 16838];
-  const le = { tren: 20, duoi: 20, trai: 30, phai: 15, ...mo.le };
   const phong = mo.phong || 'Times New Roman';
   const co = (mo.co || 14) * 2;
   const st = mo.soTrang || null;
@@ -132,14 +152,7 @@ export function taoDocx(mo) {
     'word/header2.xml': dauChan('hdr', null),
     'word/footer1.xml': dauChan('ftr', st && st.viTri === 'chan' ? st : null),
     'word/document.xml':
-      `${DAU}<w:document ${NS}><w:body>${mo.noiDung}<w:p/><w:sectPr>` +
-      '<w:headerReference w:type="default" r:id="rId2"/>' +
-      (mo.trangDauRieng ? '<w:headerReference w:type="first" r:id="rId3"/>' : '') +
-      '<w:footerReference w:type="default" r:id="rId4"/>' +
-      `<w:pgSz w:w="${w}" w:h="${h}"${w > h ? ' w:orient="landscape"' : ''}/>` +
-      `<w:pgMar w:top="${twip(le.tren)}" w:right="${twip(le.phai)}" w:bottom="${twip(le.duoi)}" w:left="${twip(le.trai)}" w:header="567" w:footer="567" w:gutter="0"/>` +
-      (mo.trangDauRieng ? '<w:titlePg/>' : '') +
-      '</w:sectPr></w:body></w:document>',
+      `${DAU}<w:document ${NS}><w:body>${mo.noiDung}<w:p/>${sectPr(mo)}</w:body></w:document>`,
   };
   return zipSync(Object.fromEntries(Object.entries(tep).map(([k, v]) => [k, strToU8(v)])));
 }
